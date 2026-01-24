@@ -1,148 +1,110 @@
-import csv
-import os
+from model import Phonebook
+import view
 
-contacts = []
-current_id = 1
 FILENAME = "phonebook.csv"
+running = True
+phonebook = Phonebook()  # Создаем объект телефонной книги
 
-def open_contacts(filename):
-    global contacts, current_id
-    contacts = []
 
-    with open(filename, newline="") as file:
-        reader = csv.DictReader(file)
-        for row in reader:
-            if "id" not in row:
-                print("Invalid file format.")
-                contacts = []
-                current_id = 1
-                return
-            contacts.append(row)
+def add_contact_controller():
+    # Контроллер для добавления контакта
+    name = view.input_message("Enter your name: ")
+    phone = view.input_message("Enter your phone number: ")
+    comment = view.input_message("Enter your comment: ")
 
-    if contacts:
-        current_id = int(contacts[-1]["id"]) + 1
+    phonebook.add_contact(name, phone, comment)
+    view.print_message("contact added successfully!")
+
+
+def delete_contact_controller():
+    # Контроллер для удаления контакта по ID
+    view.print_message("find id by viewing all contacts")
+    id_input = view.input_message("Enter id to delete: ")
+    if phonebook.delete_contact(id_input):
+        view.print_message("contact deleted successfully!")
     else:
-        current_id = 1
+        view.print_message("contact not found, try again")
 
-    print("Contacts loaded.")
 
-def add_contact(name, phone, comment):
-    global current_id
-    contact = {
-        "id": str(current_id),
-        "name": name,
-        "phone": phone,
-        "comment": comment
-    }
-    contacts.append(contact)
-    current_id += 1
-    print("Contact added.")
+def view_all_contacts_controller():
+    # Контроллер для просмотра всех контактов
+    contacts = phonebook.get_all_contacts()
 
-def search_by_name(name):
-    found = False
-    for contact in contacts:
-        if name.lower() in contact["name"].lower():
-            print(f'{contact["id"]}: {contact["name"]} | {contact["phone"]} | {contact["comment"]}')
-            found = True
-
-    if not found:
-        print("No contacts found.")
-
-def save_file(filename):
     if not contacts:
-        print("Nothing to save. File not modified.")
+        view.print_message("No contacts found")
         return
 
-    with open(filename, "w", newline="") as file:
-        fieldnames = ["id", "name", "phone", "comment"]
-        writer = csv.DictWriter(file, fieldnames=fieldnames)
-        writer.writeheader()
-        writer.writerows(contacts)
+    view.print_message("ID | Name | Phone | Comment")
+    view.print_message("-" * 30)
 
-    print("All changes saved.")
+    for contact in contacts:
+        view.print_message(
+            f'{contact["id"]} | {contact["name"]} | {contact["phone"]} | {contact["comment"]}'
+        )
 
 
-def view_all_contacts():
-    if not contacts:
-        print("No contacts to display.")
+def search_by_name_controller():
+    # Контроллер для поиска контакта по имени
+    name_input = view.input_message("Enter name to search: ")
+    results = phonebook.search_by_name(name_input)
+
+    if not results:
+        view.print_message("No contacts found")
         return
 
-    print("ID | Name | Phone | Comment")
-    print("-" * 30)
-    for contact in contacts:
-        print(f'{contact["id"]} | {contact["name"]} | {contact["phone"]} | {contact["comment"]}')
+    for c in results:
+        view.print_message(
+            f'{c["id"]}: {c["name"]} | {c["phone"]} | {c["comment"]}'
+        )
 
 
-def delete_contact(contact_id):
-    found = False
-    for contact in contacts:
-        if contact_id == contact["id"]:
-            contacts.remove(contact)
-            print("Contact deleted.")
-            found = True
+def edit_contact_controller():
+    # Контроллер для редактирования контакта
+    input_id = view.input_message("Enter id to edit: ")
+    edited_name = view.input_message("Edited Name: ")
+    edited_phone = view.input_message("Edited Phone: ")
+    edited_comment = view.input_message("Edited Comment: ")
 
-    if not found:
-        print("No contacts found.")
-
-
-def edit_contact(contact_id):
-    found = False
-    for contact in contacts:
-        if contact_id == contact["id"]:
-            name = input("Edited name >> ")
-            phone = input("Edited phone >> ")
-            comment = input("Edited comment >> ")
+    if phonebook.edit_contact(input_id, edited_name, edited_phone, edited_comment):
+        view.print_message("Contact Updated")
+    else:
+        view.print_message("Contact not found, try again")
 
 
-            contact["name"] = name
-            contact["phone"] = phone
-            contact["comment"] = comment
-            print("Contact edited successfully.")
-            found = True
-    if not found:
-        print("No contacts found.")
+def open_contacts_controller():
+    # Контроллер для открытия контактов из файла
+    if phonebook.open_contacts(FILENAME):
+        view.print_message("Contacts Opened")
+        return
+    view.print_message("No contacts opened")
 
 
-while True:
-    print('What would you like to do?')
-    print('1. Add Contact')
-    print('2. Search Contacts')
-    print('3. Delete Contact')
-    print('4. Edit Contact')
-    print('5. View All Contacts')
-    print('6. Open Contacts')
-    print('7. Save Contacts')
-    print('8. Exit')
-    choice = int(input(f'choose something to do (1/2/3/4/5/6/7/8): '))
+def save_file_controller():
+    # Контроллер для сохранения контактов в файл
+    if phonebook.save_file(FILENAME):
+        view.print_message("File Saved")
+        return
+    view.print_message("File Not Saved")
+
+
+# Главный цикл программы
+while running:
+    choice = view.show_menu()
 
     if choice == 1:
-        input_name = input('Enter your name: ')
-        input_phone = input('Enter your phone: ')
-        input_comment = input('Enter your comment: ')
-        add_contact(input_name, input_phone, input_comment)
-
+        add_contact_controller()
     elif choice == 2:
-        name_input = input("Enter name to search: ")
-        search_by_name(name_input)
-
+        search_by_name_controller()
     elif choice == 3:
-        print("find id by viewing all contacts")
-        id_input = input("Enter id to delete: ")
-        delete_contact(id_input)
-
+        delete_contact_controller()
     elif choice == 4:
-        input_id = input("Enter id to edit: ")
-        edit_contact(input_id)
-        
+        edit_contact_controller()
     elif choice == 5:
-        view_all_contacts()
-
+        view_all_contacts_controller()
     elif choice == 6:
-        open_contacts(FILENAME)
-
+        open_contacts_controller()
     elif choice == 7:
-        save_file(FILENAME)
-
+        save_file_controller()
     elif choice == 8:
-        print('Exiting...')
-        break
+        view.print_message("Exiting...")
+        running = False
