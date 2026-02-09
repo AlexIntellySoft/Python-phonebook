@@ -19,8 +19,13 @@ class Phonebook:
             "phone": phone,
             "comment": comment,
         }
-        self.contacts.append(contact)
-        self.current_id += 1
+        if contact["name"].strip() != "" and contact["phone"].strip() != "":
+            if len(contact["name"]) > 100 or len(contact["phone"]) > 20:
+                return False
+            self.current_id += 1
+            self.contacts.append(contact)
+            return True
+        return False
 
     def delete_contact(self, contact_id):
         # Удаляет контакт по ID
@@ -84,3 +89,5 @@ class Phonebook:
             writer.writerows(self.contacts)
 
         return True
+
+

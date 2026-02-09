@@ -2,7 +2,6 @@ from model import Phonebook
 import view
 
 FILENAME = "phonebook.csv"
-running = True
 phonebook = Phonebook()  # Создаем объект телефонной книги
 
 
@@ -12,8 +11,10 @@ def add_contact_controller():
     phone = view.input_message("Enter your phone number: ")
     comment = view.input_message("Enter your comment: ")
 
-    phonebook.add_contact(name, phone, comment)
-    view.print_message("contact added successfully!")
+    if phonebook.add_contact(name, phone, comment):
+        view.print_message("Contact added successfully!")
+    else:
+        view.print_message("Invalid properties contact not added!")
 
 
 def delete_contact_controller():
@@ -21,9 +22,9 @@ def delete_contact_controller():
     view.print_message("find id by viewing all contacts")
     id_input = view.input_message("Enter id to delete: ")
     if phonebook.delete_contact(id_input):
-        view.print_message("contact deleted successfully!")
+        view.print_message("Contact deleted successfully!")
     else:
-        view.print_message("contact not found, try again")
+        view.print_message("Contact not found, try again")
 
 
 def view_all_contacts_controller():
@@ -50,12 +51,14 @@ def search_by_name_controller():
 
     if not results:
         view.print_message("No contacts found")
-        return
+        return False
 
     for c in results:
         view.print_message(
             f'{c["id"]}: {c["name"]} | {c["phone"]} | {c["comment"]}'
         )
+    return True
+
 
 
 def edit_contact_controller():
@@ -86,25 +89,30 @@ def save_file_controller():
         return
     view.print_message("File Not Saved")
 
+def main():
+    running = True
 
-# Главный цикл программы
-while running:
-    choice = view.show_menu()
+    # Главный цикл программы
+    while running:
+        choice = view.show_menu()
 
-    if choice == 1:
-        add_contact_controller()
-    elif choice == 2:
-        search_by_name_controller()
-    elif choice == 3:
-        delete_contact_controller()
-    elif choice == 4:
-        edit_contact_controller()
-    elif choice == 5:
-        view_all_contacts_controller()
-    elif choice == 6:
-        open_contacts_controller()
-    elif choice == 7:
-        save_file_controller()
-    elif choice == 8:
-        view.print_message("Exiting...")
-        running = False
+        if choice == 1:
+            add_contact_controller()
+        elif choice == 2:
+            search_by_name_controller()
+        elif choice == 3:
+            delete_contact_controller()
+        elif choice == 4:
+            edit_contact_controller()
+        elif choice == 5:
+            view_all_contacts_controller()
+        elif choice == 6:
+            open_contacts_controller()
+        elif choice == 7:
+            save_file_controller()
+        elif choice == 8:
+            view.print_message("Exiting...")
+            running = False
+
+if __name__ == "__main__":
+    main()
